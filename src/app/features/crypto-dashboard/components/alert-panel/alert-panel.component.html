@@ -1,0 +1,160 @@
+<div class="alert-panel">
+  <div class="panel-header">
+    <h3>ALERTAS DE PRECIOS</h3>
+    <span class="alert-count">{{ alerts.length }}</span>
+  </div>
+
+  <!-- Alert Configuration Form -->
+  <div class="alert-form">
+    <div class="form-group">
+      <label class="form-label">Activo</label>
+      <select [(ngModel)]="selectedSymbol" class="form-select">
+        <option value="" disabled>Seleccionar Activo</option>
+        @for (crypto of cryptos; track crypto.symbol) {
+          <option [value]="crypto.symbol">
+            {{ crypto.symbol }} - {{ crypto.name }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group flex-1">
+        <label class="form-label">Umbral de Precio</label>
+        <div class="input-wrapper">
+          <span class="input-prefix">$</span>
+          <input
+            type="number"
+            [(ngModel)]="threshold"
+            placeholder="0.00"
+            class="form-input"
+            step="0.01"
+            min="0"
+          />
+        </div>
+      </div>
+
+      <div class="form-group" style="min-width: 110px">
+        <label class="form-label">Condición</label>
+        <select [(ngModel)]="alertType" class="form-select">
+          <option value="above">Mayor ≥</option>
+          <option value="below">Menor ≤</option>
+        </select>
+      </div>
+    </div>
+
+    <button
+      class="btn-primary btn-block"
+      (click)="onAddAlert()"
+      [disabled]="!selectedSymbol || threshold <= 0"
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <line x1="12" y1="5" x2="12" y2="19" />
+        <line x1="5" y1="12" x2="19" y2="12" />
+      </svg>
+      <span>Agregar Alerta</span>
+    </button>
+  </div>
+
+  <!-- Active Alerts List -->
+  <div class="alerts-container">
+    <div class="alerts-header">
+      <span class="alerts-title">Alertas Activas</span>
+      @if (alerts.length > 0) {
+        <button class="btn-text-sm" (click)="clearAll()">Limpiar Todo</button>
+      }
+    </div>
+
+    <div class="alerts-list">
+      @for (alert of alerts; track trackByAlertId($index, alert)) {
+        <div class="alert-item" [ngClass]="getAlertClass(alert)">
+          <div class="alert-main">
+            <div class="alert-info-row">
+              <div class="alert-symbol">{{ alert.symbol }}</div>
+              <div class="alert-condition mono">
+                {{ alert.type === "above" ? "≥" : "≤" }} ${{
+                  alert.threshold.toFixed(2)
+                }}
+              </div>
+            </div>
+
+            @if (alert.triggeredAt) {
+              <div class="triggered-badge">
+                <span class="pulse-dot"></span>
+                <span>ACTIVADA</span>
+              </div>
+            }
+          </div>
+
+          <div class="alert-actions">
+            <button
+              class="action-btn toggle-btn"
+              (click)="onToggleAlert(alert.id)"
+              [class.active]="alert.isActive"
+              [title]="alert.isActive ? 'Pausar alerta' : 'Activar alerta'"
+            >
+              @if (alert.isActive) {
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+              } @else {
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                  <path
+                    d="M18.63 8A17.89 17.89 0 0 1 18 8M6 8c0-4 2-6 6-6 1.24 0 2.32.38 3.23 1M4.27 4L20 20"
+                  />
+                </svg>
+              }
+            </button>
+
+            <button
+              class="action-btn delete-btn"
+              (click)="onRemoveAlert(alert.id)"
+              title="Eliminar alerta"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      } @empty {
+        <div class="alerts-empty">
+          <div class="empty-icon">🔔</div>
+          <p class="empty-text">Sin alertas configuradas</p>
+          <p class="empty-hint">Crea tu primera alerta de precio</p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

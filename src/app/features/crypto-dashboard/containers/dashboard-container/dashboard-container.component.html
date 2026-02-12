@@ -1,0 +1,261 @@
+<div class="dashboard-container">
+  <!-- Header Principal -->
+  <header class="dashboard-header">
+    <div class="header-content">
+      <div class="brand">
+        <div class="logo">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <circle
+              cx="16"
+              cy="16"
+              r="14"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+            <path
+              d="M16 8v16M8 16h16"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="title">CRYPTO TERMINAL</h1>
+          <span class="subtitle">Real-Time Market Intelligence</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Market Cap Global -->
+        <div class="market-stat">
+          <span class="stat-label">Total Market Cap</span>
+          <span class="stat-value mono">{{ formattedMarketCap() }}</span>
+        </div>
+
+        <!-- Average Change -->
+        <div class="market-stat">
+          <span class="stat-label">Avg. Change</span>
+          <span
+            class="stat-value mono"
+            [ngClass]="{
+              'text-success': averageChange() >= 0,
+              'text-danger': averageChange() < 0,
+            }"
+          >
+            {{ averageChange() >= 0 ? "+" : ""
+            }}{{ averageChange().toFixed(2) }}%
+          </span>
+        </div>
+
+        <!-- Theme Toggle Button -->
+        <button
+          class="theme-toggle"
+          (click)="toggleTheme()"
+          aria-label="Toggle theme"
+        >
+          <svg
+            class="icon-sun"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          </svg>
+          <svg
+            class="icon-moon"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+
+        <!-- Settings Icon -->
+        <button class="icon-button" aria-label="Settings">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 1v6m0 6v6M1 12h6m6 0h6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <div class="dashboard-grid">
+    <!-- Sidebar Izquierdo -->
+    <aside class="sidebar sidebar-left">
+      <!-- Market Pulse -->
+      <div class="panel market-pulse">
+        <div class="panel-header">
+          <h3>MARKET PULSE</h3>
+          <span class="status-indicator"></span>
+        </div>
+
+        <!-- Top Gainers/Losers Mini -->
+        <div class="pulse-section">
+          <div class="pulse-title">
+            <span class="icon">🚀</span>
+            <span>Top Gainers</span>
+          </div>
+          @for (gainer of topGainers().slice(0, 3); track gainer.symbol) {
+            <div class="pulse-item">
+              <span class="symbol">{{ gainer.symbol }}</span>
+              <span class="change text-success mono"
+                >+{{ gainer.changePercent.toFixed(2) }}%</span
+              >
+            </div>
+          } @empty {
+            <div class="pulse-empty">No data</div>
+          }
+        </div>
+
+        <div class="pulse-divider"></div>
+
+        <div class="pulse-section">
+          <div class="pulse-title">
+            <span class="icon">📉</span>
+            <span>Top Losers</span>
+          </div>
+          @for (loser of topLosers().slice(0, 3); track loser.symbol) {
+            <div class="pulse-item">
+              <span class="symbol">{{ loser.symbol }}</span>
+              <span class="change text-danger mono"
+                >{{ loser.changePercent.toFixed(2) }}%</span
+              >
+            </div>
+          } @empty {
+            <div class="pulse-empty">No data</div>
+          }
+        </div>
+      </div>
+
+      <!-- Alert Configuration Panel -->
+      <div class="panel">
+        <app-alert-panel
+          [alerts]="alerts()"
+          [cryptos]="cryptos()"
+          (addAlert)="onAddAlert($event)"
+          (removeAlert)="onRemoveAlert($event)"
+          (toggleAlert)="onToggleAlert($event)"
+        >
+        </app-alert-panel>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <app-crypto-list
+        [cryptos]="cryptos()"
+        [statistics]="statistics()"
+        [alerts]="alerts()"
+        (alertConfigClick)="onAlertConfigClick($event)"
+      >
+      </app-crypto-list>
+    </main>
+
+    <!-- Sidebar Derecho (Signal Intelligence) -->
+    <aside class="sidebar sidebar-right">
+      <div class="panel">
+        <app-top-gainers
+          [gainers]="topGainers()"
+          [losers]="topLosers()"
+          [averageChange]="averageChange()"
+        >
+        </app-top-gainers>
+      </div>
+
+      <!-- Live Activity Feed -->
+      <div class="panel activity-feed">
+        <div class="panel-header">
+          <h3>LIVE ACTIVITY</h3>
+          <button class="refresh-btn" aria-label="Refresh">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <polyline points="23 4 23 10 17 10" />
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="activity-list">
+          @for (crypto of cryptos().slice(0, 5); track crypto.symbol) {
+            <div class="activity-item">
+              <div
+                class="activity-icon"
+                [ngClass]="{
+                  success: crypto.changePercent > 0,
+                  danger: crypto.changePercent < 0,
+                }"
+              >
+                {{ crypto.changePercent > 0 ? "▲" : "▼" }}
+              </div>
+              <div class="activity-content">
+                <div class="activity-title">{{ crypto.symbol }}</div>
+                <div class="activity-time">
+                  {{ getTimeAgo(crypto.timestamp) }}
+                </div>
+              </div>
+              <div
+                class="activity-value mono"
+                [ngClass]="{
+                  'text-success': crypto.changePercent > 0,
+                  'text-danger': crypto.changePercent < 0,
+                }"
+              >
+                {{ crypto.changePercent > 0 ? "+" : ""
+                }}{{ crypto.changePercent.toFixed(2) }}%
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Status Bar Footer -->
+  <footer class="status-bar">
+    <div class="status-item">
+      <span class="status-dot active"></span>
+      <span class="status-text">Live Feed Active</span>
+    </div>
+    <div class="status-item">
+      <span class="status-text mono">Update: 200ms</span>
+    </div>
+    <div class="status-item">
+      <span class="status-text mono">Assets: {{ cryptos().length }}</span>
+    </div>
+    <div class="status-item">
+      <span class="status-text mono">Worker: Online</span>
+    </div>
+  </footer>
+</div>

@@ -1,0 +1,19 @@
+<div class="crypto-list">
+  @for (crypto of cryptos; track trackBySymbol($index, crypto)) {
+    <app-crypto-card
+      [crypto]="crypto"
+      [statistics]="getStatisticsForSymbol(crypto.symbol)"
+      [alertStatus]="getAlertStatus(crypto)"
+      [hasActiveAlert]="hasActiveAlert(crypto.symbol)"
+      (alertClick)="onAlertClick($event)"
+      class="crypto-list-item"
+    >
+    </app-crypto-card>
+  } @empty {
+    <div class="empty-state">
+      <div class="empty-icon">📊</div>
+      <h3>No Data Available</h3>
+      <p>Waiting for market data...</p>
+    </div>
+  }
+</div>

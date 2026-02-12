@@ -1,0 +1,131 @@
+<div class="top-gainers-container">
+  <div class="panel-header">
+    <h3>SIGNAL INTELLIGENCE</h3>
+    <div class="refresh-indicator">
+      <span class="pulse-dot"></span>
+      <span class="live-text">LIVE</span>
+    </div>
+  </div>
+
+  <!-- Market Average Card -->
+  <div class="market-average-card">
+    <div class="card-label">Market Average</div>
+    <div
+      class="card-value"
+      [ngClass]="{
+        positive: averageChange >= 0,
+        negative: averageChange < 0,
+      }"
+    >
+      <span class="trend-icon">{{ averageChange >= 0 ? "↗" : "↘" }}</span>
+      <span class="value-text mono"
+        >{{ averageChange >= 0 ? "+" : ""
+        }}{{ formatPercent(averageChange) }}%</span
+      >
+    </div>
+    <div class="card-bar">
+      <div
+        class="bar-fill"
+        [style.width.%]="Math.abs(averageChange) * 10"
+        [ngClass]="{
+          positive: averageChange >= 0,
+          negative: averageChange < 0,
+        }"
+      ></div>
+    </div>
+  </div>
+
+  <!-- Top Gainers Section -->
+  <div class="signal-section gainers-section">
+    <div class="section-header">
+      <div class="section-icon">🚀</div>
+      <h4 class="section-title">Top Performers</h4>
+    </div>
+
+    <div class="signal-list">
+      @for (crypto of gainers; track trackBySymbol($index, crypto)) {
+        <div class="signal-item" [style.animation-delay.s]="$index * 0.05">
+          <div class="signal-rank">{{ $index + 1 }}</div>
+          <div class="signal-content">
+            <div class="signal-header">
+              <span class="signal-symbol">{{ crypto.symbol }}</span>
+              <span class="signal-change positive mono"
+                >+{{ formatPercent(crypto.changePercent) }}%</span
+              >
+            </div>
+            <div class="signal-meta">
+              <span class="signal-name">{{ crypto.name }}</span>
+              <span class="signal-price mono"
+                >${{ formatPrice(crypto.price) }}</span
+              >
+            </div>
+          </div>
+          <div class="signal-indicator positive">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+            >
+              <polyline points="18 15 12 9 6 15" />
+            </svg>
+          </div>
+        </div>
+      } @empty {
+        <div class="signal-empty">
+          <div class="empty-icon">📊</div>
+          <p>No gainers detected</p>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Top Losers Section -->
+  <div class="signal-section losers-section">
+    <div class="section-header">
+      <div class="section-icon">📉</div>
+      <h4 class="section-title">Underperformers</h4>
+    </div>
+
+    <div class="signal-list">
+      @for (crypto of losers; track trackBySymbol($index, crypto)) {
+        <div class="signal-item" [style.animation-delay.s]="$index * 0.05">
+          <div class="signal-rank">{{ $index + 1 }}</div>
+          <div class="signal-content">
+            <div class="signal-header">
+              <span class="signal-symbol">{{ crypto.symbol }}</span>
+              <span class="signal-change negative mono"
+                >{{ formatPercent(crypto.changePercent) }}%</span
+              >
+            </div>
+            <div class="signal-meta">
+              <span class="signal-name">{{ crypto.name }}</span>
+              <span class="signal-price mono"
+                >${{ formatPrice(crypto.price) }}</span
+              >
+            </div>
+          </div>
+          <div class="signal-indicator negative">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </div>
+        </div>
+      } @empty {
+        <div class="signal-empty">
+          <div class="empty-icon">📊</div>
+          <p>No losers detected</p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

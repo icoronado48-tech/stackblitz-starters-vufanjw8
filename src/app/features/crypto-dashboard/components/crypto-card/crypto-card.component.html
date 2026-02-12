@@ -1,0 +1,154 @@
+<div class="crypto-card" [ngClass]="cardClass">
+  <!-- Header de la card -->
+  <div class="card-header">
+    <div class="asset-info">
+      <div class="asset-symbol-wrapper">
+        <span class="asset-icon">{{ getCryptoIcon(crypto.symbol) }}</span>
+        <div class="asset-names">
+          <h3 class="asset-symbol">{{ crypto.symbol }}</h3>
+          <span class="asset-name">{{ crypto.name }}</span>
+        </div>
+      </div>
+
+      <button
+        class="alert-trigger"
+        [class.active]="hasActiveAlert"
+        [class.triggered]="alertStatus !== 'normal'"
+        (click)="onAlertClick()"
+        aria-label="Configure alert"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Price Section con highlight dinámico -->
+  <div class="price-section">
+    <div class="current-price-wrapper">
+      <span class="currency-symbol">$</span>
+      <span class="current-price mono" [appHighlightChange]="crypto.price">
+        {{ formatPrice(crypto.price) }}
+      </span>
+    </div>
+
+    <div
+      class="price-change"
+      [class.positive]="isPositive"
+      [class.negative]="!isPositive"
+    >
+      <span class="change-icon">{{ isPositive ? "▲" : "▼" }}</span>
+      <span class="change-percent mono"
+        >{{ formatNumber(Math.abs(crypto.changePercent), 2) }}%</span
+      >
+      <span class="change-divider">•</span>
+      <span class="change-absolute mono"
+        >${{
+          formatNumber(
+            Math.abs(crypto.changeAbsolute),
+            crypto.price < 1 ? 6 : 2
+          )
+        }}</span
+      >
+    </div>
+  </div>
+
+  <!-- Mini Chart Placeholder (Simulación visual) -->
+  <div class="mini-chart">
+    <svg
+      width="100%"
+      height="60"
+      viewBox="0 0 200 60"
+      preserveAspectRatio="none"
+    >
+      <defs>
+        <linearGradient
+          :id="'gradient-' + crypto.symbol"
+          x1="0%"
+          y1="0%"
+          x2="0%"
+          y2="100%"
+        >
+          <stop
+            offset="0%"
+            [attr.stop-color]="
+              isPositive ? 'var(--chart-green)' : 'var(--chart-red)'
+            "
+            stop-opacity="0.3"
+          />
+          <stop
+            offset="100%"
+            [attr.stop-color]="
+              isPositive ? 'var(--chart-green)' : 'var(--chart-red)'
+            "
+            stop-opacity="0"
+          />
+        </linearGradient>
+      </defs>
+      <!-- Área del gráfico -->
+      <path
+        [attr.d]="getChartPath()"
+        [attr.fill]="'url(#gradient-' + crypto.symbol + ')'"
+        opacity="0.5"
+      />
+      <!-- Línea del gráfico -->
+      <path
+        [attr.d]="getChartPath()"
+        fill="none"
+        [attr.stroke]="isPositive ? 'var(--chart-green)' : 'var(--chart-red)'"
+        stroke-width="2"
+      />
+    </svg>
+  </div>
+
+  <!-- Estadísticas (Moving Average & Volatility) -->
+  <div class="stats-grid" *ngIf="statistics">
+    <div class="stat-item">
+      <span class="stat-label">MA(20)</span>
+      <span class="stat-value mono"
+        >${{ formatNumber(statistics.movingAverage, 2) }}</span
+      >
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-label">VOL</span>
+      <span class="stat-value mono"
+        >{{ formatNumber(statistics.volatility, 2) }}%</span
+      >
+    </div>
+  </div>
+
+  <!-- Market Info Footer -->
+  <div class="card-footer">
+    <div class="footer-stat">
+      <span class="footer-label">Volume 24h</span>
+      <span class="footer-value mono">{{
+        formatVolume(crypto.volume24h)
+      }}</span>
+    </div>
+    <div class="footer-divider"></div>
+    <div class="footer-stat">
+      <span class="footer-label">Market Cap</span>
+      <span class="footer-value mono">{{
+        formatVolume(crypto.marketCap)
+      }}</span>
+    </div>
+  </div>
+
+  <!-- Alert Indicator Overlay -->
+  <div class="alert-overlay" *ngIf="alertStatus !== 'normal'">
+    <div class="alert-badge">
+      <span class="alert-icon">⚠</span>
+      <span class="alert-text">ALERT TRIGGERED</span>
+    </div>
+  </div>
+</div>
